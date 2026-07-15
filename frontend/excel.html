@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Excel Management | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .excel-card {
+            display: flex;
+            align-items: center;
+            gap: 2rem;
+            padding: 3rem;
+            text-align: left;
+        }
+        .excel-icon {
+            font-size: 8rem;
+            color: #107c41; /* Microsoft Excel Green */
+            background: rgba(255,255,255,0.1);
+            padding: 2rem;
+            border-radius: 24px;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                <span>EduVision AI</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="capture.html"><i class="fas fa-camera"></i> Capture Image</a></li>
+                <li><a href="records.html"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="excel.html" class="active"><i class="fas fa-file-excel"></i> Excel Management</a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Excel Management</h1>
+            </div>
+
+            <div class="glass-panel excel-card animate__animated animate__zoomIn">
+                <div class="excel-icon">
+                    <i class="fas fa-file-excel"></i>
+                </div>
+                <div>
+                    <h2 style="font-size: 2.5rem; margin-bottom: 1rem;">Student_Performance.xlsx</h2>
+                    <p style="color: var(--text-muted); font-size: 1.2rem; margin-bottom: 2rem;">
+                        This file is automatically updated in real-time every time a new student form is scanned and verified via OCR.
+                    </p>
+                    <div style="text-align: center;">
+                        <a href="#" id="downloadExcelBtn" class="btn btn-primary" style="font-size: 1.1rem; padding: 1rem 2rem;"><i class="fas fa-download"></i> Download Latest Excel File</a>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.getElementById('downloadExcelBtn').href = API_BASE_URL + '/api/excel/download';
+    </script>
+</body>
+</html>

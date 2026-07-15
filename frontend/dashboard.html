@@ -1,0 +1,159 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dashboard | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .charts-container {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(400px, 1fr));
+            gap: 2rem;
+            margin-bottom: 2rem;
+        }
+        .chart-box {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+        .quick-actions {
+            display: flex;
+            gap: 1rem;
+            flex-wrap: wrap;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                <span>EduVision AI</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html" class="active"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="capture.html"><i class="fas fa-camera"></i> Capture Image</a></li>
+                <li><a href="records.html"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="excel.html"><i class="fas fa-file-excel"></i> Excel Management</a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header animate__animated animate__fadeInDown">
+                <div>
+                    <h1>Dashboard</h1>
+                    <p style="color: var(--text-muted)">Welcome back, <span id="userName">Admin</span></p>
+                </div>
+                <div class="quick-actions">
+                    <a href="capture.html" class="btn btn-primary"><i class="fas fa-upload"></i> Process New Form</a>
+                    <a href="records.html" class="btn btn-glass"><i class="fas fa-list"></i> View Records</a>
+                </div>
+            </div>
+
+            <!-- Stat Cards -->
+            <div class="dashboard-cards animate__animated animate__fadeInUp animate__delay-1s">
+                <div class="glass-panel stat-card">
+                    <div class="icon"><i class="fas fa-user-graduate"></i></div>
+                    <div class="info">
+                        <h3>Total Students</h3>
+                        <p id="statTotalStudents">0</p>
+                    </div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="icon"><i class="fas fa-file-image"></i></div>
+                    <div class="info">
+                        <h3>Images Processed</h3>
+                        <p>124</p>
+                    </div>
+                </div>
+                <div class="glass-panel stat-card">
+                    <div class="icon"><i class="fas fa-bullseye"></i></div>
+                    <div class="info">
+                        <h3>Accuracy Rate</h3>
+                        <p>94%</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Charts -->
+            <div class="charts-container animate__animated animate__fadeInUp animate__delay-1s">
+                <div class="chart-box">
+                    <h3>Stream Distribution</h3>
+                    <canvas id="streamChart"></canvas>
+                </div>
+                <div class="chart-box">
+                    <h3>Attendance Analysis</h3>
+                    <canvas id="attendanceChart"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const name = localStorage.getItem('name');
+            if (name) document.getElementById('userName').textContent = name;
+
+            try {
+                const report = await apiCall('/report');
+                document.getElementById('statTotalStudents').textContent = report.totalStudents;
+
+                // Prepare Stream Chart Data
+                const streamLabels = Object.keys(report.streamDistribution || {});
+                const streamData = Object.values(report.streamDistribution || {});
+
+                new Chart(document.getElementById('streamChart'), {
+                    type: 'doughnut',
+                    data: {
+                        labels: streamLabels.length ? streamLabels : ['Science', 'Commerce', 'Arts'],
+                        datasets: [{
+                            data: streamData.length ? streamData : [12, 19, 3],
+                            backgroundColor: ['#3b82f6', '#10b981', '#f59e0b'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { plugins: { legend: { labels: { color: '#fff' } } } }
+                });
+
+                // Prepare Attendance Chart Data
+                const attLabels = Object.keys(report.attendanceDistribution || {});
+                const attData = Object.values(report.attendanceDistribution || {});
+
+                new Chart(document.getElementById('attendanceChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: attLabels.length ? attLabels : ['> 75%', '50-75%', '< 50%'],
+                        datasets: [{
+                            label: 'Students',
+                            data: attData.length ? attData : [25, 5, 2],
+                            backgroundColor: '#3b82f6',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: { 
+                        plugins: { legend: { display: false } },
+                        scales: { 
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                        }
+                    }
+                });
+
+            } catch (err) {
+                console.error("Failed to load dashboard data", err);
+            }
+        });
+    </script>
+</body>
+</html>

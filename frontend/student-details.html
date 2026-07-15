@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Student Details | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .detail-card {
+            background: rgba(255, 255, 255, 0.02);
+            border-radius: 12px;
+            padding: 1.5rem;
+            margin-bottom: 1.5rem;
+        }
+        .detail-row {
+            display: grid;
+            grid-template-columns: 1fr 2fr;
+            padding: 1rem 0;
+            border-bottom: 1px solid var(--glass-border);
+        }
+        .detail-row:last-child {
+            border-bottom: none;
+        }
+        .detail-label {
+            color: var(--text-muted);
+            font-weight: 500;
+        }
+        .detail-value {
+            font-weight: 600;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                <span>EduVision AI</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="capture.html"><i class="fas fa-camera"></i> Capture Image</a></li>
+                <li><a href="records.html" class="active"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="excel.html"><i class="fas fa-file-excel"></i> Excel Management</a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <div>
+                    <a href="records.html" style="color: var(--text-muted); text-decoration: none; margin-bottom: 0.5rem; display: inline-block;"><i class="fas fa-arrow-left"></i> Back to Records</a>
+                    <h1 id="pageTitle">Student Details</h1>
+                </div>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-print"></i> Print Details</button>
+                </div>
+            </div>
+
+            <div class="glass-panel animate__animated animate__fadeInUp">
+                <div style="display: grid; grid-template-columns: 2fr 1fr; gap: 2rem;">
+                    <div>
+                        <div class="detail-card">
+                            <h3><i class="fas fa-user"></i> Personal Information</h3>
+                            <div class="detail-row"><div class="detail-label">Name</div><div class="detail-value" id="val-name"></div></div>
+                            <div class="detail-row"><div class="detail-label">Age</div><div class="detail-value" id="val-age"></div></div>
+                            <div class="detail-row"><div class="detail-label">Class</div><div class="detail-value" id="val-className"></div></div>
+                            <div class="detail-row"><div class="detail-label">School</div><div class="detail-value" id="val-schoolName"></div></div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <h3><i class="fas fa-book-open"></i> Academic Profile</h3>
+                            <div class="detail-row"><div class="detail-label">Stream</div><div class="detail-value" id="val-stream"></div></div>
+                            <div class="detail-row"><div class="detail-label">Category</div><div class="detail-value" id="val-category"></div></div>
+                            <div class="detail-row"><div class="detail-label">Mode of Study</div><div class="detail-value" id="val-modeOfStudy"></div></div>
+                            <div class="detail-row"><div class="detail-label">Coaching at School</div><div class="detail-value" id="val-coachingAtSchool"></div></div>
+                        </div>
+
+                        <div class="detail-card">
+                            <h3><i class="fas fa-clock"></i> Habits & Lifestyle</h3>
+                            <div class="detail-row"><div class="detail-label">Study Habit</div><div class="detail-value" id="val-studyHabit"></div></div>
+                            <div class="detail-row"><div class="detail-label">Study Duration</div><div class="detail-value" id="val-duration"></div></div>
+                            <div class="detail-row"><div class="detail-label">Sleeping Time</div><div class="detail-value" id="val-sleepingTime"></div></div>
+                            <div class="detail-row"><div class="detail-label">Hobbies</div><div class="detail-value" id="val-hobbies"></div></div>
+                            <div class="detail-row"><div class="detail-label">Regular Activity</div><div class="detail-value" id="val-regularActivity"></div></div>
+                            <div class="detail-row"><div class="detail-label">Travel Time</div><div class="detail-value" id="val-travelTime"></div></div>
+                        </div>
+                        
+                        <div class="detail-card">
+                            <h3><i class="fas fa-chart-bar"></i> Performance Metrics</h3>
+                            <div class="detail-row"><div class="detail-label">Quarterly Mark</div><div class="detail-value" id="val-quarterlyMark"></div></div>
+                            <div class="detail-row"><div class="detail-label">Half Yearly Mark</div><div class="detail-value" id="val-halfYearlyMark"></div></div>
+                            <div class="detail-row"><div class="detail-label">Board Mark</div><div class="detail-value" id="val-boardMark"></div></div>
+                            <div class="detail-row"><div class="detail-label">Attendance</div><div class="detail-value" id="val-attendance"></div></div>
+                            <div class="detail-row"><div class="detail-label">Writing Practice</div><div class="detail-value" id="val-writingPractice"></div></div>
+                            <div class="detail-row"><div class="detail-label">Sample Paper</div><div class="detail-value" id="val-samplePaper"></div></div>
+                            <div class="detail-row"><div class="detail-label">Parents Involvement</div><div class="detail-value" id="val-parentsInvolvement"></div></div>
+                        </div>
+
+                        <div class="detail-card">
+                            <h3><i class="fas fa-comment-dots"></i> Teacher Suggestions</h3>
+                            <p id="val-suggestions" style="margin-top: 1rem; line-height: 1.6;"></p>
+                        </div>
+                    </div>
+                    
+                    <div>
+                        <div class="detail-card" style="position: sticky; top: 2rem;">
+                            <h3><i class="fas fa-file-image"></i> Scanned Form</h3>
+                            <img id="scannedImage" style="width: 100%; border-radius: 8px; margin-top: 1rem;" alt="Scanned Form">
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            const urlParams = new URLSearchParams(window.location.search);
+            const studentId = parseInt(urlParams.get('id'));
+
+            if (!studentId) {
+                showToast('Invalid student ID', 'error');
+                return;
+            }
+
+            try {
+                // Fetch all and filter for simplicity
+                const students = await apiCall('/student/all');
+                const student = students.find(s => s.id === studentId);
+                
+                if (!student) {
+                    throw new Error('Student not found');
+                }
+
+                document.getElementById('pageTitle').textContent = student.name + "'s Details";
+
+                const fields = [
+                    'name', 'age', 'className', 'schoolName', 'stream', 'category', 'studyHabit',
+                    'duration', 'hobbies', 'sleepingTime', 'regularActivity', 'quarterlyMark',
+                    'halfYearlyMark', 'boardMark', 'writingPractice', 'samplePaper', 'modeOfStudy',
+                    'attendance', 'coachingAtSchool', 'parentsInvolvement', 'travelTime', 'suggestions'
+                ];
+
+                fields.forEach(f => {
+                    const el = document.getElementById('val-' + f);
+                    if (el) el.textContent = student[f] || '-';
+                });
+
+                if (student.imagePath) {
+                    document.getElementById('scannedImage').src = API_BASE_URL + student.imagePath;
+                }
+
+            } catch (err) {
+                showToast(err.message, 'error');
+            }
+        });
+    </script>
+</body>
+</html>

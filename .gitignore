@@ -1,0 +1,6 @@
+backend/target/
+frontend/node_modules/
+node_modules/
+.vscode/
+uploads/
+*.log

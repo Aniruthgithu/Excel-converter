@@ -1,0 +1,38 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Splash | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .splash-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+        .splash-container h1 {
+            font-size: 3rem;
+            margin: 2rem 0;
+            background: -webkit-linear-gradient(#fff, var(--primary-color));
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+        }
+    </style>
+</head>
+<body>
+    <div class="splash-container animate__animated animate__fadeIn">
+        <i class="fas fa-graduation-cap fa-5x animate__animated animate__pulse animate__infinite" style="color: var(--primary-color);"></i>
+        <h1 class="animate__animated animate__fadeInUp animate__delay-1s">AI Student Performance Analysis</h1>
+        <div class="spinner animate__animated animate__fadeIn animate__delay-2s"></div>
+    </div>
+    <script>
+        setTimeout(() => {
+            window.location.href = 'login.html';
+        }, 3000);
+    </script>
+</body>
+</html>

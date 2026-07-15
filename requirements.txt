@@ -1,0 +1,16 @@
+# System Requirements
+Java 21 (JDK 21)
+Maven 3.6+
+MySQL 8.0+
+Tesseract OCR engine (must be installed on the OS level for Tess4J to work)
+
+# Project Dependencies (Managed via Maven in backend/pom.xml)
+Spring Boot 3.2.4 (Web, Data JPA, Validation, Security, Test)
+MySQL Connector/J
+Lombok
+OpenCV (org.openpnp:opencv:4.9.0-0)
+Tess4J OCR Wrapper (net.sourceforge.tess4j:tess4j:5.12.0)
+Apache POI (for Excel management)
+JJWT (JSON Web Token implementation)
+
+Note: Since this is a Java Maven project, the actual code dependencies are automatically handled by the `backend/pom.xml` file. The frontend consists of static vanilla HTML/CSS/JS files and requires no package manager (like npm).

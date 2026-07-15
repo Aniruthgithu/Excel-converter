@@ -1,0 +1,112 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Processing | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .processing-container {
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            min-height: 100vh;
+            text-align: center;
+        }
+        .step-list {
+            margin-top: 2rem;
+            text-align: left;
+            display: flex;
+            flex-direction: column;
+            gap: 1rem;
+        }
+        .step-item {
+            display: flex;
+            align-items: center;
+            gap: 1rem;
+            font-size: 1.2rem;
+            color: var(--text-muted);
+            transition: color 0.3s;
+        }
+        .step-item.active {
+            color: var(--primary-color);
+            font-weight: 600;
+        }
+        .step-item.done {
+            color: var(--success-color);
+        }
+    </style>
+</head>
+<body>
+    <div class="processing-container">
+        <h2 class="animate__animated animate__fadeInDown">Processing Image using OpenCV & Tesseract</h2>
+        <div class="spinner animate__animated animate__fadeIn" style="margin-top: 2rem; width: 60px; height: 60px;"></div>
+        
+        <div class="step-list" id="stepList">
+            <div class="step-item active" id="step1"><i class="fas fa-circle-notch fa-spin"></i> Initializing OCR Engine...</div>
+            <div class="step-item" id="step2"><i class="far fa-circle"></i> Applying Perspective Correction</div>
+            <div class="step-item" id="step3"><i class="far fa-circle"></i> Enhancing Image Contrast & Thresholding</div>
+            <div class="step-item" id="step4"><i class="far fa-circle"></i> Detecting Checkboxes</div>
+            <div class="step-item" id="step5"><i class="far fa-circle"></i> Extracting Text with Tesseract AI</div>
+            <div class="step-item" id="step6"><i class="far fa-circle"></i> Verifying Data & Calculating Confidence</div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        // Simulate UI steps while the actual API call is running in the background
+        const steps = [
+            { id: 'step2', delay: 1000 },
+            { id: 'step3', delay: 2500 },
+            { id: 'step4', delay: 4000 },
+            { id: 'step5', delay: 5500 },
+            { id: 'step6', delay: 7000 }
+        ];
+
+        steps.forEach(step => {
+            setTimeout(() => {
+                const prev = document.querySelector('.step-item.active');
+                if (prev) {
+                    prev.classList.remove('active');
+                    prev.classList.add('done');
+                    prev.querySelector('i').className = 'fas fa-check-circle';
+                }
+                
+                const curr = document.getElementById(step.id);
+                if (curr && !curr.classList.contains('done')) {
+                    curr.classList.add('active');
+                    curr.querySelector('i').className = 'fas fa-circle-notch fa-spin';
+                }
+            }, step.delay);
+        });
+
+        // Actual API Call
+        async function runOCR() {
+            const imagePath = sessionStorage.getItem('pendingImagePath');
+            if (!imagePath) {
+                showToast("No image to process. Redirecting...", "error");
+                setTimeout(() => window.location.href = 'capture.html', 2000);
+                return;
+            }
+
+            try {
+                const result = await apiCall('/ocr/process', 'POST', { imagePath });
+                sessionStorage.setItem('ocrResult', JSON.stringify(result));
+                
+                // Wait at least a little bit to let animations finish gracefully
+                setTimeout(() => {
+                    window.location.href = 'verify.html';
+                }, 1500);
+
+            } catch (err) {
+                showToast(err.message, 'error');
+                setTimeout(() => window.location.href = 'capture.html', 3000);
+            }
+        }
+
+        window.onload = runOCR;
+    </script>
+</body>
+</html>

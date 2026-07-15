@@ -1,0 +1,142 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Reports | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+    <style>
+        .reports-grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 2rem;
+        }
+        .report-card {
+            background: var(--glass-bg);
+            backdrop-filter: blur(16px);
+            border: 1px solid var(--glass-border);
+            border-radius: 16px;
+            padding: 1.5rem;
+        }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                <span>EduVision AI</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="capture.html"><i class="fas fa-camera"></i> Capture Image</a></li>
+                <li><a href="records.html"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="excel.html"><i class="fas fa-file-excel"></i> Excel Management</a></li>
+                <li><a href="reports.html" class="active"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Analytics & Reports</h1>
+                <div class="quick-actions">
+                    <button class="btn btn-primary" onclick="window.print()"><i class="fas fa-file-pdf"></i> Download PDF Report</button>
+                </div>
+            </div>
+
+            <div class="reports-grid animate__animated animate__fadeInUp">
+                <div class="report-card">
+                    <h3>Category Distribution</h3>
+                    <canvas id="categoryChart"></canvas>
+                </div>
+                <div class="report-card">
+                    <h3>Study Habits</h3>
+                    <canvas id="habitsChart"></canvas>
+                </div>
+                <div class="report-card" style="grid-column: span 2;">
+                    <h3>Average Marks Progression</h3>
+                    <canvas id="marksChart" style="max-height: 300px;"></canvas>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        document.addEventListener('DOMContentLoaded', async () => {
+            try {
+                const report = await apiCall('/report');
+                
+                // Category Chart
+                const catLabels = Object.keys(report.categoryDistribution || {});
+                const catData = Object.values(report.categoryDistribution || {});
+                new Chart(document.getElementById('categoryChart'), {
+                    type: 'pie',
+                    data: {
+                        labels: catLabels.length ? catLabels : ['Government', 'Private'],
+                        datasets: [{
+                            data: catData.length ? catData : [60, 40],
+                            backgroundColor: ['#ef4444', '#3b82f6'],
+                            borderWidth: 0
+                        }]
+                    },
+                    options: { plugins: { legend: { labels: { color: '#fff' } } } }
+                });
+
+                // Mock Data for Habits
+                new Chart(document.getElementById('habitsChart'), {
+                    type: 'bar',
+                    data: {
+                        labels: ['Morning', 'Evening', 'Night'],
+                        datasets: [{
+                            label: 'Students',
+                            data: [35, 45, 20],
+                            backgroundColor: '#10b981',
+                            borderRadius: 4
+                        }]
+                    },
+                    options: { 
+                        plugins: { legend: { display: false } },
+                        scales: { 
+                            y: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#94a3b8' }, grid: { display: false } }
+                        }
+                    }
+                });
+
+                // Mock Data for Marks Progression
+                new Chart(document.getElementById('marksChart'), {
+                    type: 'line',
+                    data: {
+                        labels: ['Quarterly', 'Half Yearly', 'Board'],
+                        datasets: [{
+                            label: 'Average Marks',
+                            data: [72, 76, 82],
+                            borderColor: '#3b82f6',
+                            tension: 0.4,
+                            fill: true,
+                            backgroundColor: 'rgba(59, 130, 246, 0.2)'
+                        }]
+                    },
+                    options: { 
+                        plugins: { legend: { labels: { color: '#fff' } } },
+                        scales: { 
+                            y: { min: 0, max: 100, ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } },
+                            x: { ticks: { color: '#94a3b8' }, grid: { color: 'rgba(255,255,255,0.1)' } }
+                        }
+                    }
+                });
+
+            } catch (err) {
+                console.error("Failed to load reports", err);
+            }
+        });
+    </script>
+</body>
+</html>

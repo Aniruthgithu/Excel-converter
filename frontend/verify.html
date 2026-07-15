@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Verify OCR Data | AI Student Performance</title>
+    <link rel="stylesheet" href="css/style.css">
+    <style>
+        .verify-layout {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 2rem;
+            align-items: start;
+        }
+        .image-viewer {
+            position: sticky;
+            top: 2rem;
+        }
+        .image-viewer img {
+            width: 100%;
+            border-radius: 8px;
+            margin-bottom: 1rem;
+            border: 1px solid var(--glass-border);
+        }
+        .form-row {
+            display: grid;
+            grid-template-columns: 1fr 1fr;
+            gap: 1rem;
+        }
+        .low-confidence {
+            border: 2px solid #eab308 !important;
+            box-shadow: 0 0 10px rgba(234, 179, 8, 0.3) !important;
+        }
+        .conf-badge {
+            font-size: 0.75rem;
+            padding: 0.2rem 0.5rem;
+            border-radius: 12px;
+            float: right;
+            margin-top: -3px;
+        }
+        .conf-high { background: rgba(16, 185, 129, 0.2); color: var(--success-color); }
+        .conf-med { background: rgba(245, 158, 11, 0.2); color: #f59e0b; }
+        .conf-low { background: rgba(234, 179, 8, 0.2); color: #eab308; }
+    </style>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar -->
+        <div class="sidebar">
+            <div class="logo">
+                <i class="fas fa-brain" style="color: var(--primary-color);"></i>
+                <span>EduVision AI</span>
+            </div>
+            <ul class="nav-links">
+                <li><a href="dashboard.html"><i class="fas fa-chart-pie"></i> Dashboard</a></li>
+                <li><a href="capture.html" class="active"><i class="fas fa-camera"></i> Capture Image</a></li>
+                <li><a href="records.html"><i class="fas fa-users"></i> Student Records</a></li>
+                <li><a href="excel.html"><i class="fas fa-file-excel"></i> Excel Management</a></li>
+                <li><a href="reports.html"><i class="fas fa-chart-line"></i> Reports</a></li>
+                <li><a href="settings.html"><i class="fas fa-cog"></i> Settings</a></li>
+                <li><a href="#" onclick="logout()"><i class="fas fa-sign-out-alt"></i> Logout</a></li>
+            </ul>
+        </div>
+
+        <!-- Main Content -->
+        <div class="main-content">
+            <div class="header">
+                <h1>Verify Data</h1>
+                <div id="alertBox"></div>
+            </div>
+
+            <div class="verify-layout">
+                <!-- Images Area -->
+                <div class="glass-panel image-viewer animate__animated animate__fadeInLeft">
+                    <h3>Original Scanned Form</h3>
+                    <img id="imgOriginal" alt="Original Image">
+                    
+                    <h3 style="margin-top: 1rem;">Processed Image (OpenCV)</h3>
+                    <img id="imgProcessed" alt="Processed Image">
+                </div>
+
+                <!-- Form Area -->
+                <div class="glass-panel animate__animated animate__fadeInRight">
+                    <form id="verifyForm">
+                        <h3 style="margin-bottom: 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Student Details</h3>
+                        
+                        <div class="form-group">
+                            <label>Name <span id="conf-name"></span></label>
+                            <input type="text" id="name" class="form-control" required>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Age <span id="conf-age"></span></label>
+                                <input type="number" id="age" class="form-control" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Class <span id="conf-className"></span></label>
+                                <input type="text" id="className" class="form-control" required>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>School Name <span id="conf-schoolName"></span></label>
+                            <input type="text" id="schoolName" class="form-control" required>
+                        </div>
+
+                        <h3 style="margin: 2rem 0 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Checkboxes & Selections</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Stream <span id="conf-stream"></span></label>
+                                <select id="stream" class="form-control">
+                                    <option value="Science">Science</option>
+                                    <option value="Commerce">Commerce</option>
+                                    <option value="Arts">Arts</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Category <span id="conf-category"></span></label>
+                                <select id="category" class="form-control">
+                                    <option value="Government">Government</option>
+                                    <option value="Aided">Aided</option>
+                                    <option value="Private">Private</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Study Habit <span id="conf-studyHabit"></span></label>
+                                <select id="studyHabit" class="form-control">
+                                    <option value="Morning">Morning</option>
+                                    <option value="Evening">Evening</option>
+                                    <option value="Night">Night</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Duration <span id="conf-duration"></span></label>
+                                <select id="duration" class="form-control">
+                                    <option value="< 2 Hours">< 2 Hours</option>
+                                    <option value="2-4 Hours">2-4 Hours</option>
+                                    <option value="> 4 Hours">> 4 Hours</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Hobbies <span id="conf-hobbies"></span></label>
+                            <input type="text" id="hobbies" class="form-control">
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Sleeping Time <span id="conf-sleepingTime"></span></label>
+                                <select id="sleepingTime" class="form-control">
+                                    <option value="< 6 Hours">< 6 Hours</option>
+                                    <option value="6-8 Hours">6-8 Hours</option>
+                                    <option value="> 8 Hours">> 8 Hours</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Regular Activity <span id="conf-regularActivity"></span></label>
+                                <div style="display: flex; gap: 1rem; margin-top: 0.5rem; align-items: center; padding: 0.5rem; background: rgba(0,0,0,0.1); border-radius: 8px;">
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" name="regularActivity" value="Yoga"> Yoga
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" name="regularActivity" value="Exercise"> Exercise
+                                    </label>
+                                    <label style="display: flex; align-items: center; gap: 0.5rem; cursor: pointer; margin: 0;">
+                                        <input type="checkbox" name="regularActivity" value="Meditation"> Meditation
+                                    </label>
+                                </div>
+                            </div>
+                        </div>
+
+                        <h3 style="margin: 2rem 0 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Performance Marks</h3>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Quarterly <span id="conf-quarterlyMark"></span></label>
+                                <input type="text" id="quarterlyMark" class="form-control">
+                            </div>
+                            <div class="form-group">
+                                <label>Half Yearly <span id="conf-halfYearlyMark"></span></label>
+                                <input type="text" id="halfYearlyMark" class="form-control">
+                            </div>
+                        </div>
+                        <div class="form-group">
+                            <label>Board Mark <span id="conf-boardMark"></span></label>
+                            <input type="text" id="boardMark" class="form-control">
+                        </div>
+
+                        <h3 style="margin: 2rem 0 1.5rem; border-bottom: 1px solid var(--glass-border); padding-bottom: 0.5rem;">Habits & Involvement</h3>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Writing Practice <span id="conf-writingPractice"></span></label>
+                                <select id="writingPractice" class="form-control"><option value="Yes">Yes</option><option value="No">No</option></select>
+                            </div>
+                            <div class="form-group">
+                                <label>Sample Paper <span id="conf-samplePaper"></span></label>
+                                <select id="samplePaper" class="form-control"><option value="Yes">Yes</option><option value="No">No</option></select>
+                            </div>
+                        </div>
+                        
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Mode of Study <span id="conf-modeOfStudy"></span></label>
+                                <select id="modeOfStudy" class="form-control">
+                                    <option value="Self Study">Self Study</option>
+                                    <option value="Tuition">Tuition</option>
+                                    <option value="Group Study">Group Study</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Attendance <span id="conf-attendance"></span></label>
+                                <select id="attendance" class="form-control">
+                                    <option value="> 75%">> 75%</option>
+                                    <option value="50-75%">50-75%</option>
+                                    <option value="< 50%">< 50%</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label>Coaching at School <span id="conf-coachingAtSchool"></span></label>
+                                <select id="coachingAtSchool" class="form-control">
+                                    <option value="1 Hour">1 Hour</option>
+                                    <option value="2 to 3 Hours">2 to 3 Hours</option>
+                                    <option value="More than 3 Hours">More than 3 Hours</option>
+                                </select>
+                            </div>
+                            <div class="form-group">
+                                <label>Parents Involvement <span id="conf-parentsInvolvement"></span></label>
+                                <select id="parentsInvolvement" class="form-control">
+                                    <option value="Yes">Yes</option>
+                                    <option value="No">No</option>
+                                </select>
+                            </div>
+                        </div>
+
+                        <div class="form-group">
+                            <label>Travel Time <span id="conf-travelTime"></span></label>
+                            <select id="travelTime" class="form-control">
+                                <option value="< 30 Mins">< 30 Mins</option>
+                                <option value="30-60 Mins">30-60 Mins</option>
+                                <option value="> 1 Hour">> 1 Hour</option>
+                            </select>
+                        </div>
+                        
+                        <div class="form-group">
+                            <label>Suggestions <span id="conf-suggestions"></span></label>
+                            <textarea id="suggestions" class="form-control" rows="3"></textarea>
+                        </div>
+
+                        <div style="display: flex; gap: 1rem; margin-top: 2rem;">
+                            <button type="button" class="btn btn-glass" style="flex: 1;" onclick="window.location.href='capture.html'">Cancel</button>
+                            <button type="submit" class="btn btn-primary" style="flex: 2;"><i class="fas fa-save"></i> Save to Database & Excel</button>
+                        </div>
+                    </form>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <script src="js/config.js"></script>
+    <script src="js/app.js"></script>
+    <script>
+        let currentImagePath = '';
+
+        document.addEventListener('DOMContentLoaded', () => {
+            const resultStr = sessionStorage.getItem('ocrResult');
+            if (!resultStr) {
+                window.location.href = 'capture.html';
+                return;
+            }
+
+            const ocrResult = JSON.parse(resultStr);
+            const data = ocrResult.studentData;
+            const confs = ocrResult.confidenceScores || {};
+
+            currentImagePath = data.imagePath;
+
+            document.getElementById('imgOriginal').src = API_BASE_URL + data.imagePath;
+            if (ocrResult.processedImagePath) {
+                document.getElementById('imgProcessed').src = API_BASE_URL + ocrResult.processedImagePath;
+            } else {
+                document.getElementById('imgProcessed').style.display = 'none';
+                document.getElementById('imgProcessed').previousElementSibling.style.display = 'none'; // hide the h3
+            }
+
+            if (ocrResult.incompleteForm) {
+                const alertHtml = `<div class="toast error" style="position: static; margin-bottom: 1rem;">
+                    <i class="fas fa-exclamation-triangle"></i> Form appears incomplete or damaged. Please review carefully.
+                </div>`;
+                document.getElementById('alertBox').innerHTML = alertHtml;
+            }
+
+            // Populate form and apply confidence stylings
+            const fields = [
+                'name', 'age', 'className', 'schoolName', 'stream', 'category', 'studyHabit',
+                'duration', 'hobbies', 'sleepingTime', 'regularActivity', 'quarterlyMark',
+                'halfYearlyMark', 'boardMark', 'writingPractice', 'samplePaper', 'modeOfStudy',
+                'attendance', 'coachingAtSchool', 'parentsInvolvement', 'travelTime', 'suggestions'
+            ];
+
+            fields.forEach(field => {
+                const input = document.getElementById(field);
+                
+                if (field === 'regularActivity' && data[field]) {
+                    const activities = data[field].split(',').map(s => s.trim());
+                    document.querySelectorAll('input[name="regularActivity"]').forEach(cb => {
+                        cb.checked = activities.includes(cb.value);
+                    });
+                } else if (input && data[field] !== null && data[field] !== undefined) {
+                    input.value = data[field];
+                }
+
+                // Confidence badge
+                const confScore = confs[field] || 100;
+                const badgeEl = document.getElementById('conf-' + field);
+                if (badgeEl) {
+                    if (confScore >= 85) {
+                        badgeEl.textContent = confScore + '%';
+                        badgeEl.className = 'conf-badge conf-high';
+                    } else if (confScore >= 80) {
+                        badgeEl.textContent = confScore + '%';
+                        badgeEl.className = 'conf-badge conf-med';
+                    } else {
+                        badgeEl.innerHTML = `⚠️ ${confScore}%`;
+                        badgeEl.className = 'conf-badge conf-low';
+                        if (input) input.classList.add('low-confidence');
+                    }
+                }
+                
+                // Remove low-confidence highlight on manual edit
+                if (input) {
+                    input.addEventListener('input', () => {
+                        input.classList.remove('low-confidence');
+                        if (badgeEl) {
+                            badgeEl.textContent = 'Edited';
+                            badgeEl.className = 'conf-badge conf-high';
+                        }
+                    });
+                }
+            });
+        });
+
+        document.getElementById('verifyForm').addEventListener('submit', async (e) => {
+            e.preventDefault();
+            
+            const studentData = {
+                imagePath: currentImagePath,
+                name: document.getElementById('name').value,
+                age: document.getElementById('age').value || null,
+                className: document.getElementById('className').value,
+                schoolName: document.getElementById('schoolName').value,
+                stream: document.getElementById('stream').value,
+                category: document.getElementById('category').value,
+                studyHabit: document.getElementById('studyHabit').value,
+                duration: document.getElementById('duration').value,
+                hobbies: document.getElementById('hobbies').value,
+                sleepingTime: document.getElementById('sleepingTime').value,
+                regularActivity: Array.from(document.querySelectorAll('input[name="regularActivity"]:checked')).map(cb => cb.value).join(', '),
+                quarterlyMark: document.getElementById('quarterlyMark').value || null,
+                halfYearlyMark: document.getElementById('halfYearlyMark').value || null,
+                boardMark: document.getElementById('boardMark').value || null,
+                writingPractice: document.getElementById('writingPractice').value,
+                samplePaper: document.getElementById('samplePaper').value,
+                modeOfStudy: document.getElementById('modeOfStudy').value,
+                attendance: document.getElementById('attendance').value,
+                coachingAtSchool: document.getElementById('coachingAtSchool').value,
+                parentsInvolvement: document.getElementById('parentsInvolvement').value,
+                travelTime: document.getElementById('travelTime').value,
+                suggestions: document.getElementById('suggestions').value
+            };
+
+            try {
+                const btn = e.target.querySelector('button[type="submit"]');
+                btn.innerHTML = '<i class="fas fa-spinner fa-spin"></i> Saving...';
+                btn.disabled = true;
+
+                await apiCall('/student/save', 'POST', studentData);
+                
+                // Clear session data
+                sessionStorage.removeItem('ocrResult');
+                sessionStorage.removeItem('pendingImagePath');
+
+                window.location.href = 'success.html';
+            } catch (err) {
+                showToast(err.message, 'error');
+                e.target.querySelector('button[type="submit"]').innerHTML = '<i class="fas fa-save"></i> Save to Database & Excel';
+                e.target.querySelector('button[type="submit"]').disabled = false;
+            }
+        });
+    </script>
+</body>
+</html>
